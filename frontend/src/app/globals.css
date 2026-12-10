@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: var(--font-lora), Georgia, Cambria, "Times New Roman", serif;
+  --color-medical-primary: #0B2545;
+  --color-medical-navy: #133E68;
+  --color-medical-teal: #139A8C;
+  --color-medical-teal-light: #E6F6F4;
+  --color-medical-teal-dark: #0E7469;
+  --color-medical-emergency: #DC2626;
+  --color-medical-emergency-dark: #B91C1C;
+  --color-medical-surface: #F8FAFC;
+  --color-medical-border: #E2E8F0;
+}
+
+:root {
+  --background: #FFFFFF;
+  --foreground: #0F172A;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease, font-size 0.2s ease;
+}
+
+/* Accessibility Modes (WCAG 2.1 AA / Directiva UE Accesibilitate) */
+html.high-contrast {
+  filter: contrast(160%);
+  background-color: #000000 !important;
+  color: #FFFF00 !important;
+}
+
+html.high-contrast a,
+html.high-contrast button {
+  color: #00FFFF !important;
+  border-color: #FFFF00 !important;
+}
+
+html.high-contrast .bg-white,
+html.high-contrast .bg-slate-50,
+html.high-contrast .bg-gray-50 {
+  background-color: #121212 !important;
+  color: #FFFFFF !important;
+}
+
+html.monochrome {
+  filter: grayscale(100%);
+}
+
+html.text-zoom-110 {
+  font-size: 110%;
+}
+
+html.text-zoom-120 {
+  font-size: 120%;
+}
+
+html.text-zoom-130 {
+  font-size: 130%;
+}
+
+html.dyslexic-mode {
+  letter-spacing: 0.08em;
+  word-spacing: 0.16em;
+  line-height: 1.8 !important;
+}
+
+html.links-underlined a {
+  text-decoration: underline !important;
+  text-underline-offset: 4px;
+}
+
+/* Custom focus ring for keyboard navigation */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #139A8C;
+  outline-offset: 3px;
+}

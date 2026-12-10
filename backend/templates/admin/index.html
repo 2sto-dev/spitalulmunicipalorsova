@@ -1,0 +1,287 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static log hospital_admin_tags %}
+
+{% block coltype %}colM{% endblock %}
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+{% get_hospital_admin_metrics as metrics %}
+
+<div class="smo-dashboard-shell">
+  <!-- 1. Hero Institutional Banner + Quick Actions -->
+  <section class="smo-hero-banner">
+    <div>
+      <div class="smo-hero-badge">
+        <span>&#9679;</span>
+        <span>{{ metrics.profile.accreditation_badge|default:"Unitate acreditată ANMCS • Jud. Mehedinți" }}</span>
+      </div>
+      <h1 class="smo-hero-title">
+        Tablou de Bord — {{ metrics.profile.name|default:"Spitalul Municipal Orșova" }}
+      </h1>
+      <p class="smo-hero-subtitle">
+        Administrare centralizată și scalabilă pentru portalul spitalului: arhiva de documente PDF, graficul medicilor, secțiile medicale, galeria foto, concursurile de angajare și sesizările pacienților.
+      </p>
+    </div>
+
+    <div class="smo-quick-actions">
+      <a href="{% url 'admin:documents_officialdocument_add' %}" class="smo-btn-primary">
+        + Încarcă Document PDF
+      </a>
+      <a href="{% url 'admin:careers_careerpost_add' %}" class="smo-btn-outline">
+        + Anunț Concurs
+      </a>
+      <a href="{% url 'admin:doctors_doctor_add' %}" class="smo-btn-outline">
+        + Adaugă Medic
+      </a>
+      <a href="{{ metrics.site_public_url }}" target="_blank" rel="noopener noreferrer" class="smo-btn-outline">
+        &#8599; Vezi Site-ul Public
+      </a>
+    </div>
+  </section>
+
+  <!-- 2. Live KPI Cards Grid -->
+  <section class="smo-kpi-grid" aria-label="Indicatori Principali Spital">
+    <div class="smo-kpi-card">
+      <div class="smo-kpi-top">
+        <span class="smo-kpi-label">Arhivă Documente PDF</span>
+        <div class="smo-kpi-icon smo-icon-teal">&#128196;</div>
+      </div>
+      <div class="smo-kpi-value">{{ metrics.counts.documents }}</div>
+      <div class="smo-kpi-meta">
+        <span>{{ metrics.doc_categories|length }} categorii active</span>
+        <a href="{% url 'admin:documents_officialdocument_changelist' %}">Gestionează &rarr;</a>
+      </div>
+    </div>
+
+    <div class="smo-kpi-card">
+      <div class="smo-kpi-top">
+        <span class="smo-kpi-label">Medici &amp; Secții Medicale</span>
+        <div class="smo-kpi-icon smo-icon-navy">&#9877;</div>
+      </div>
+      <div class="smo-kpi-value">{{ metrics.counts.doctors }} / {{ metrics.counts.departments }}</div>
+      <div class="smo-kpi-meta">
+        <span>{{ metrics.counts.head_doctors }} medici șefi de secție</span>
+        <a href="{% url 'admin:doctors_doctor_changelist' %}">Echipa &rarr;</a>
+      </div>
+    </div>
+
+    <div class="smo-kpi-card">
+      <div class="smo-kpi-top">
+        <span class="smo-kpi-label">Concursuri &amp; Galerie</span>
+        <div class="smo-kpi-icon smo-icon-amber">&#128188;</div>
+      </div>
+      <div class="smo-kpi-value">{{ metrics.counts.active_careers }} active</div>
+      <div class="smo-kpi-meta">
+        <span>{{ metrics.counts.gallery_photos }} fotografii în galerie</span>
+        <a href="{% url 'admin:careers_careerpost_changelist' %}">Concursuri &rarr;</a>
+      </div>
+    </div>
+
+    <div class="smo-kpi-card">
+      <div class="smo-kpi-top">
+        <span class="smo-kpi-label">Satisfacție &amp; Sesizări</span>
+        <div class="smo-kpi-icon smo-icon-red">&#9733;</div>
+      </div>
+      <div class="smo-kpi-value">
+        {% if metrics.counts.feedback_total > 0 %}
+          {{ metrics.counts.avg_rating }} / 5
+        {% else %}
+          Fără evaluări
+        {% endif %}
+      </div>
+      <div class="smo-kpi-meta">
+        {% if metrics.counts.feedback_unreviewed > 0 %}
+          <span class="smo-pill-alert">{{ metrics.counts.feedback_unreviewed }} neverificate</span>
+        {% else %}
+          <span class="smo-pill-ok">Totul verificat</span>
+        {% endif %}
+        <a href="{% url 'admin:feedback_patientfeedback_changelist' %}">Sesizări ({{ metrics.counts.feedback_total }}) &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Analytics: Categories & Yearly Document Trends -->
+  <section class="smo-analytics-grid">
+    <div class="smo-card smo-col-5">
+      <div class="smo-card-header">
+        <div>
+          <h2 class="smo-card-title">Distribuție Documente pe Categorii</h2>
+          <span class="smo-card-subtitle">Click pe categorie pentru filtrare directă</span>
+        </div>
+        <a href="{% url 'admin:documents_documentcategory_changelist' %}" class="smo-chip-edit">Categorii</a>
+      </div>
+
+      <div class="smo-progress-list">
+        {% for cat in metrics.doc_categories %}
+        <div class="smo-progress-row">
+          <div class="smo-progress-labels">
+            <a href="{% url 'admin:documents_officialdocument_changelist' %}?category__id__exact={{ cat.id }}">
+              {{ cat.name }}
+            </a>
+            <span>{{ cat.count }} ({{ cat.percent }}%)</span>
+          </div>
+          <div class="smo-progress-track">
+            <div class="smo-progress-fill" style="width: {{ cat.percent }}%;"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="smo-card smo-col-7">
+      <div class="smo-card-header">
+        <div>
+          <h2 class="smo-card-title">Arhivă Oficială pe Ani ({{ metrics.counts.documents }} fișiere)</h2>
+          <span class="smo-card-subtitle">Volumul documentelor publicate între 2015 și 2026</span>
+        </div>
+        <a href="{% url 'admin:documents_officialdocument_add' %}" class="smo-chip-add">+ Document</a>
+      </div>
+
+      <div class="smo-bar-chart">
+        {% for row in metrics.yearly_docs %}
+        <a
+          href="{% url 'admin:documents_officialdocument_changelist' %}?year={{ row.year }}"
+          class="smo-bar-col"
+          title="Anul {{ row.year }}: {{ row.total }} documente"
+        >
+          <span class="smo-bar-count">{{ row.total }}</span>
+          <div class="smo-bar-pillar" style="height: {{ row.height_pct }}%;"></div>
+          <span class="smo-bar-year">{{ row.year }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Operational Feeds: Active Contests & Patient Feedback -->
+  <section class="smo-analytics-grid">
+    <div class="smo-card smo-col-6">
+      <div class="smo-card-header">
+        <div>
+          <h2 class="smo-card-title">Concursuri Active &amp; În Desfășurare</h2>
+          <span class="smo-card-subtitle">Monitorizare termene limită depunere dosare</span>
+        </div>
+        <a href="{% url 'admin:careers_careerpost_add' %}" class="smo-chip-add">+ Adaugă Concurs</a>
+      </div>
+
+      <div class="smo-feed-list">
+        {% for job in metrics.active_careers %}
+        <div class="smo-feed-item">
+          <div>
+            <strong>{{ job.title }}</strong>
+            <span>{{ job.department_name }} &bull; Termen: {{ job.deadline_date|date:"d.m.Y" }}</span>
+          </div>
+          <a href="{% url 'admin:careers_careerpost_change' job.id %}" class="smo-chip-edit">Editează</a>
+        </div>
+        {% empty %}
+        <p style="font-size: 13px; color: #64748B;">Nu există concursuri active în acest moment.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="smo-card smo-col-6">
+      <div class="smo-card-header">
+        <div>
+          <h2 class="smo-card-title">Ultimele Chestionare &amp; Sesizări Pacienți</h2>
+          <span class="smo-card-subtitle">Transmise de pacienți prin formularul Consiliului Etic</span>
+        </div>
+        <a href="{% url 'admin:feedback_patientfeedback_changelist' %}" class="smo-chip-edit">Vezi toate</a>
+      </div>
+
+      <div class="smo-feed-list">
+        {% for fb in metrics.recent_feedback %}
+        <div class="smo-feed-item">
+          <div>
+            <strong>{{ fb.get_patient_type_display }} &bull; {{ fb.rating }} &#9733;</strong>
+            <p>{{ fb.comment|truncatechars:110 }}</p>
+          </div>
+          {% if fb.is_reviewed %}
+            <span class="smo-pill-ok">Verificat</span>
+          {% else %}
+            <a href="{% url 'admin:feedback_patientfeedback_change' fb.id %}" class="smo-pill-alert">De verificat</a>
+          {% endif %}
+        </div>
+        {% empty %}
+        <p style="font-size: 13px; color: #64748B;">Nu există încă sesizări sau chestionare completate de pacienți.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CMS Modules Card Grid + Recent Activity -->
+  <section class="smo-analytics-grid">
+    <div class="smo-col-12">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+        <h2 class="smo-card-title" style="font-size:20px;">Module de Administrare Portal Spital</h2>
+        <span class="smo-card-subtitle">Selectați o secțiune pentru adăugare, editare sau configurare</span>
+      </div>
+
+      <div class="smo-modules-grid">
+        {% for app in app_list %}
+        <div class="smo-app-card">
+          <div class="smo-app-card-head">
+            <a href="{{ app.app_url }}">{{ app.name }}</a>
+          </div>
+          <div class="smo-model-rows">
+            {% for model in app.models %}
+            <div class="smo-model-row">
+              {% if model.admin_url %}
+                <a href="{{ model.admin_url }}" class="smo-model-name">{{ model.name }}</a>
+              {% else %}
+                <span class="smo-model-name">{{ model.name }}</span>
+              {% endif %}
+
+              <div class="smo-model-actions">
+                {% if model.add_url %}
+                  <a href="{{ model.add_url }}" class="smo-chip-add">+ Adaugă</a>
+                {% endif %}
+                {% if model.admin_url %}
+                  <a href="{{ model.admin_url }}" class="smo-chip-edit">Gestionează</a>
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="smo-card smo-col-12">
+      <div class="smo-card-header">
+        <div>
+          <h2 class="smo-card-title">Activitate Recentă în CMS</h2>
+          <span class="smo-card-subtitle">Ultimele modificări efectuate de administrator</span>
+        </div>
+      </div>
+
+      {% get_admin_log 8 as admin_log for_user user %}
+      {% if not admin_log %}
+        <p style="font-size: 13px; color: #64748B; margin: 0;">Nu există acțiuni înregistrate încă în această sesiune.</p>
+      {% else %}
+        <div class="smo-feed-list">
+          {% for entry in admin_log %}
+          <div class="smo-feed-item">
+            <div>
+              <strong>
+                {% if entry.is_addition %}Adăugare:{% elif entry.is_change %}Modificare:{% elif entry.is_deletion %}Ștergere:{% endif %}
+                {{ entry.object_repr }}
+              </strong>
+              <span>{{ entry.content_type }} &bull; {{ entry.action_time|date:"d.m.Y H:i" }}</span>
+            </div>
+            {% if not entry.is_deletion and entry.get_admin_url %}
+              <a href="{{ entry.get_admin_url }}" class="smo-chip-edit">Deschide</a>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block sidebar %}{% endblock %}

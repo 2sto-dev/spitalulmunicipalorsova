@@ -1,0 +1,28 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Django local data and generated files
+*.sqlite3
+*.sqlite
+*.db
+backend/staticfiles/
+backend/media/documents/
+frontend/public/documents/
+
+# Node.js and Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# Operating system files
+.DS_Store
+Thumbs.db
